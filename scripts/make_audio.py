@@ -152,11 +152,15 @@ def reverb(x, mix=0.25):
     return out
 
 
+def bpm_for(seed, energetic=False):
+    return (100 + (seed % 4) * 4) if energetic else (84 + (seed % 3) * 4)
+
+
 def render(seed, duration, events, energetic=False):
     rng = np.random.default_rng(seed)
     root = KEYS[seed % len(KEYS)]
     prog = PROGRESSIONS[(seed // len(KEYS)) % len(PROGRESSIONS)]
-    bpm = (100 + (seed % 4) * 4) if energetic else (84 + (seed % 3) * 4)
+    bpm = bpm_for(seed, energetic)
     beat = 60 / bpm
     bar = beat * 4
     n = int(duration * SR)
@@ -203,7 +207,8 @@ def render(seed, duration, events, energetic=False):
             place(sfx, scribble(rng), at)
 
     mix = reverb(music) + drums + sfx
-    mix *= env(n, 0.0 if energetic else 0.3, 1.2 if energetic else 1.6)   # fade in / fade out
+    # energetic: no fade, the loop restarts on the downbeat; calm: soft fades
+    mix *= env(n, 0.0, 0.12) if energetic else env(n, 0.3, 1.6)
     peak = np.max(np.abs(mix)) or 1.0
     mix = np.tanh(mix / peak * 1.2) * 0.8            # gentle limiting, -2 dBFS-ish
     left = mix + np.roll(reverb(music, 0.15), 240) * 0.05

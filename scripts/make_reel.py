@@ -24,8 +24,9 @@ post.json keys (all text in Italian):
   footer_left  small text bottom-left, e.g. "Prima richiesta senza impegno"
   caption      the Instagram caption (not drawn)
 
-Timeline: hook (2.6 s) -> stat (2.4 s, if any) -> 3 cards (2.1 s each)
--> CTA (3.2 s). Frame 0 already shows the whole hook, because Instagram uses
+Timeline, in beats of the soundtrack (100-112 bpm, so ~11-13 s in total):
+hook 4 -> stat 3 (if any) -> 3 cards x 4 -> CTA 4.5, every cut on the beat.
+The CTA whips out on the last beat so the loop back to the hook feels seamless. Frame 0 already shows the whole hook, because Instagram uses
 it as the cover. Key content stays inside the central 1080x1350 area.
 """
 import hashlib
@@ -53,7 +54,7 @@ WHITE = (255, 255, 255)
 SOFT = (203, 210, 238)
 FOOT = (223, 229, 253)
 
-T_HOOK, T_STAT, T_CARD, T_CTA = 2.6, 2.4, 2.1, 3.2
+B_HOOK, B_STAT, B_CARD, B_CTA = 4, 3, 4, 4.5   # scene lengths in beats
 T_IN = 0.28                          # whip-in length at the start of a scene
 T_OUT = 0.14                         # whip-out length at the end of a scene
 
@@ -350,7 +351,7 @@ def wrap_lines(parts, width_chars):
     return lines
 
 
-def scene_hook(d, post, lt, n, seed):
+def scene_hook(d, post, lt, n, seed, beat):
     parts = post.get("hook") or post["title"]
     f = grotesk(124, 700)
     lines = wrap_lines(parts, 13)
@@ -378,14 +379,13 @@ def scene_hook(d, post, lt, n, seed):
     if word_box:
         bx0, by0, bx1, by1 = word_box
         pts = hand_circle((bx0 + bx1) / 2, (by0 + by1) / 2 + 14, (bx1 - bx0) / 2 + 14, (by1 - by0) / 2 + 22, seed)
-        stroke(d, pts, prog(lt, 0.55, 0.55), n, seed, width=8)
+        stroke(d, pts, prog(lt, 0.4, 0.45), n, seed, width=8)
     elif last_gold:
         x0, x1, y = last_gold
         stroke(d, hand_underline(x0, x1, y + f.size + 18, seed), prog(lt, 0.4, 0.45), n, seed)
     sub = post.get("subtitle", "")
     if sub:
-        a = prog(lt, 0.9, 0.35)
-        centered(d, sub, inter(46, "SemiBold"), end_y + 60, FOOT, a, dy=int(20 * (1 - a)), width_chars=40)
+        word_reveal(d, sub, inter(46, "SemiBold"), 0, end_y + 60, 40, 60, 0.7, beat / 8, lt, FOOT, center=True)
 
 
 def scene_stat(d, post, lt, n, seed):
@@ -404,9 +404,96 @@ def scene_stat(d, post, lt, n, seed):
         centered(d, "Fonte: " + st["source"], inter(30), yy + 40, SOFT, a, width_chars=56)
 
 
-def scene_card(layer, d, c, idx, lt, n, seed):
+def word_reveal(d, text, f, x, y, width_chars, lh, t0, step, lt, col, center=False):
+    """Draw text word by word: word k pops in at t0 + k*step (on the beat grid)."""
+    k = 0
+    lines = textwrap.wrap(text, width_chars)
+    space = d.textlength(" ", font=f)
+    for li, line in enumerate(lines):
+        words = line.split(" ")
+        lw = d.textlength(line, font=f)
+        cx = (W - lw) / 2 if center else x
+        for w in words:
+            p = prog(lt, t0 + k * step, 0.16)
+            if p > 0:
+                dy = int(22 * (1 - back_out(p, 2.4)))
+                d.text((cx, y + li * lh + dy), w, font=f, fill=col + (int(255 * min(1, p * 1.6)),))
+            cx += d.textlength(w, font=f) + space
+            k += 1
+    return y + len(lines) * lh, k
+
+
+def _skeleton(d, x, y, w, h, a=1.0, col=BORDER):
+    d.rounded_rectangle([x, y, x + w, y + h], h // 2, fill=col + (int(255 * a),))
+
+
+def mockup(d, c, idx, x0, y0, x1, y1, lt, t0, n, seed):
+    """Small animated sketch of the app for this card, drawn in the brand style.
+    No real data: grey placeholder bars plus gold accents."""
+    h = y1 - y0
+    if h < 150:
+        return
+    p = back_out(prog(lt, t0, 0.35))
+    if p <= 0:
+        return
+    yo = int(50 * (1 - p))
+    al = min(1.0, p * 1.4)
+    y0, y1 = y0 + yo, y1 + yo
+    d.rounded_rectangle([x0, y0, x1, y1], 28, fill=CARD + (int(255 * al),), outline=BORDER + (int(255 * al),), width=3)
+    for k, col in enumerate((BORDER, BORDER, GOLD)):           # window dots
+        d.ellipse([x0 + 28 + k * 30, y0 + 24, x0 + 44 + k * 30, y0 + 40], fill=col + (int(255 * al),))
+    kind = c.get("icon", "check")
+    ix0, iy0 = x0 + 36, y0 + 64
+    iw, ih = x1 - x0 - 72, y1 - y0 - 90
+    if kind in ("table", "copy", "check"):
+        rows = max(2, min(4, ih // 62))
+        rh = ih / rows
+        for r in range(rows):
+            rp = prog(lt, t0 + 0.25 + r * 0.18, 0.2)
+            if rp <= 0:
+                continue
+            yy = iy0 + r * rh + rh / 2
+            _skeleton(d, ix0 + 70, yy - 9, int((iw * (0.45 + 0.12 * ((r * 37 + seed) % 3))) * rp), 18, al)
+            _skeleton(d, ix0 + iw - 120, yy - 9, int(120 * rp), 18, al, GOLD)
+            d.ellipse([ix0, yy - 22, ix0 + 44, yy + 22], outline=GOLD + (int(255 * al),), width=4)
+            tick = [(ix0 + 10, yy), (ix0 + 20, yy + 11), (ix0 + 36, yy - 12)]
+            stroke(d, tick, prog(lt, t0 + 0.4 + r * 0.18, 0.15), n, seed + 40 + r, width=6, amp=1.0)
+    elif kind == "arrows":
+        bw = iw * 0.3
+        for k, bx in enumerate((ix0, ix0 + iw - bw)):
+            d.rounded_rectangle([bx, iy0 + 10, bx + bw, iy0 + ih - 10], 20, outline=GOLD + (int(255 * al),), width=4)
+            for r in range(3):
+                _skeleton(d, bx + 24, iy0 + 40 + r * 34, int(bw - 48 - r * 20), 14, al)
+        ya = iy0 + ih / 2
+        line = [(ix0 + bw + 20 + i * (iw - 2 * bw - 40) / 10, ya + math.sin(i / 10 * math.pi) * -30) for i in range(11)]
+        stroke(d, line, prog(lt, t0 + 0.3, 0.3), n, seed + 50, width=6)
+        dot = (lt * 1.6) % 1
+        if lt > t0 + 0.6:
+            dx, dy = line[int(dot * 10)]
+            d.ellipse([dx - 12, dy - 12, dx + 12, dy + 12], fill=GOLD + (255,))
+    else:   # phone, bell, clock, chat: a notification sliding in
+        for k in range(2):
+            tp = back_out(prog(lt, t0 + 0.3 + k * 0.35, 0.35))
+            if tp <= 0:
+                continue
+            th = min(110, ih // 2 - 8)
+            ty = iy0 + (1 - k) * (th + 16) if k == 0 else iy0
+            ty = iy0 + k * 0 + (th + 16) * (1 - k)
+            tx = ix0 + int((1 - tp) * 120)
+            a2 = min(1, tp * 1.5) * (0.55 if k == 0 else 1.0)
+            d.rounded_rectangle([tx, ty, tx + iw, ty + th], 22, fill=NAVY + (int(255 * a2),), outline=GOLD + (int(200 * a2),), width=3)
+            icon(d, kind, tx + 24, ty + (th - 56) // 2, 56, GOLD + (int(255 * a2),))
+            if k == 1:
+                d.text((tx + 104, ty + th / 2 - 36), c["title"][:28], font=grotesk(38, 700), fill=WHITE + (int(255 * a2),))
+                _skeleton(d, tx + 104, ty + th / 2 + 14, int(iw * 0.5), 14, a2)
+            else:
+                _skeleton(d, tx + 104, ty + th / 2 - 20, int(iw * 0.45), 16, a2)
+                _skeleton(d, tx + 104, ty + th / 2 + 10, int(iw * 0.3), 14, a2)
+
+
+def scene_card(layer, d, c, idx, lt, n, seed, beat):
     # number sticker, slightly rotated like a hand-placed label
-    p = back_out(prog(lt, 0.0, 0.35))
+    p = back_out(prog(lt, 0.0, 0.3))
     num = f"{idx + 1:02d}"
     sticker = Image.new("RGBA", (300, 200), (0, 0, 0, 0))
     sd = ImageDraw.Draw(sticker)
@@ -415,60 +502,64 @@ def scene_card(layer, d, c, idx, lt, n, seed):
     tw = sd.textlength(num, font=fs)
     sd.text(((300 - tw) / 2, 34), num, font=fs, fill=NAVY + (255,))
     rot = (-6 if idx % 2 == 0 else 5) * p + math.sin(lt * 2) * 0.8
-    s = max(0.05, p)
+    s = max(0.05, p) * 0.8
     sticker = sticker.resize((int(300 * s), int(200 * s))).rotate(rot, expand=True, resample=Image.BICUBIC)
-    sx, sy = 110 + 150 - sticker.width // 2, SAFE_TOP + 260 + 100 - sticker.height // 2
+    sx, sy = 110 + 120 - sticker.width // 2, SAFE_TOP + 180 + 80 - sticker.height // 2
     layer.alpha_composite(sticker, (int(sx), int(sy)))
-    # big icon on the right, bouncing in
-    ip = back_out(prog(lt, 0.12, 0.4))
-    isz = int(170 * max(0.05, ip))
-    icon(d, c.get("icon", "check"), W - 110 - 170 + (170 - isz) // 2, SAFE_TOP + 275 + (170 - isz) // 2, isz, GOLD + (255,))
-    # title with a highlighter swipe behind it
-    ft = grotesk(108, 700)
-    lines = textwrap.wrap(c["title"], 13)
-    y = SAFE_TOP + 560
+    ip = back_out(prog(lt, 0.1, 0.35))
+    isz = int(130 * max(0.05, ip))
+    icon(d, c.get("icon", "check"), W - 110 - 130 + (130 - isz) // 2, SAFE_TOP + 195 + (130 - isz) // 2, isz, GOLD + (255,))
+    # title: words land on sixteenth notes, highlighter swipes behind each line
+    ft = grotesk(96, 700)
+    lines = textwrap.wrap(c["title"], 15)
+    y = SAFE_TOP + 400
+    step = beat / 4
+    k = 0
     for i, line in enumerate(lines):
-        lp = prog(lt, 0.12 + i * 0.1, 0.3)
         w = d.textlength(line, font=ft)
-        marker(d, 96, y + i * 120 + 30, 110 + w + 18, y + i * 120 + 122, prog(lt, 0.3 + i * 0.1, 0.3), n, seed + idx * 10 + i)
-        d.text((110 + int(60 * (1 - back_out(lp))), y + i * 120), line, font=ft, fill=WHITE + (int(255 * lp),))
-    y += len(lines) * 120 + 50
-    a = prog(lt, 0.45, 0.3)
-    fx = inter(52)
-    for i, line in enumerate(textwrap.wrap(c["text"], 30)):
-        d.text((110, y + i * 70 + int(18 * (1 - a))), line, font=fx, fill=SOFT + (int(255 * a),))
+        nwords = len(line.split(" "))
+        marker(d, 96, y + i * 108 + 26, 110 + w + 18, y + i * 108 + 110,
+               prog(lt, 0.08 + (k + nwords) * step, 0.22), n, seed + idx * 10 + i)
+        word_reveal(d, line, ft, 110, y + i * 108, 99, 108, 0.08 + k * step, step, lt, WHITE)
+        k += nwords
+    y += len(lines) * 108 + 34
+    # body: words on thirty-second notes right after the title
+    t_body = 0.08 + k * step + 0.05
+    y_end, nb = word_reveal(d, c["text"], inter(50), 110, y, 32, 66, t_body, beat / 8, lt, SOFT)
+    # the app sketch fills the rest of the 4:5 area
+    mockup(d, c, idx, 110, y_end + 36, W - 110, SAFE_TOP + 1350 - 150, lt, t_body + 0.1, n, seed + idx)
 
 
-def scene_cta(d, post, lt, n, seed):
+def scene_cta(d, post, lt, n, seed, beat):
     logo(d, 0, SAFE_TOP + 130, 48, 1.0, center=True)
     p = back_out(prog(lt, 0.0, 0.45))
     f = grotesk(110, 700)
     y = two_tone(d, post["cta_title"], f, SAFE_TOP + 380, min(1, p * 1.5), dy=int(50 * (1 - p)), width_chars=17)
-    a = prog(lt, 0.35, 0.35)
-    y = centered(d, post.get("cta_text", ""), inter(46), y + 44, FOOT, a, width_chars=40)
+    y, _ = word_reveal(d, post.get("cta_text", ""), inter(46), 0, y + 44, 40, 60, 0.3, beat / 8, lt, FOOT, center=True)
     fu = grotesk(78, 700)
     url = "astralcode.it"
     uw = d.textlength(url, font=fu)
-    up = back_out(prog(lt, 0.6, 0.4))
+    up = back_out(prog(lt, 0.5, 0.35))
     uy = y + 90
     d.text(((W - uw) / 2, uy + int(30 * (1 - up))), url, font=fu, fill=GOLD + (int(255 * min(1, up * 1.5)),))
     pts = hand_circle(W / 2, uy + 50, uw / 2 + 50, 75, seed + 9)
-    stroke(d, pts, prog(lt, 1.0, 0.6), n, seed + 9, width=8)
+    stroke(d, pts, prog(lt, 0.8, 0.45), n, seed + 9, width=8)
     shaft, h1, h2 = hand_arrow(170, uy + 280, (W - uw) / 2 - 30, uy + 120, seed + 5)
-    stroke(d, shaft, prog(lt, 1.5, 0.35), n, seed + 5, width=8)
-    stroke(d, h1, prog(lt, 1.85, 0.12), n, seed + 6, width=8)
-    stroke(d, h2, prog(lt, 1.95, 0.12), n, seed + 7, width=8)
+    stroke(d, shaft, prog(lt, 1.2, 0.3), n, seed + 5, width=8)
+    stroke(d, h1, prog(lt, 1.5, 0.1), n, seed + 6, width=8)
+    stroke(d, h2, prog(lt, 1.6, 0.1), n, seed + 7, width=8)
 
 
 # --------------------------------------------------------------------------
 
-def timeline(post):
-    scenes = [("hook", None, T_HOOK)]
+def timeline(post, beat):
+    """Scene lengths in beats, so every cut lands on the music."""
+    scenes = [("hook", None, B_HOOK * beat)]
     if post.get("stat"):
-        scenes.append(("stat", None, T_STAT))
+        scenes.append(("stat", None, B_STAT * beat))
     for i, c in enumerate(post["cards"][:3]):
-        scenes.append(("card", i, T_CARD))
-    scenes.append(("cta", None, T_CTA))
+        scenes.append(("card", i, B_CARD * beat))
+    scenes.append(("cta", None, B_CTA * beat))
     out, t = [], 0.0
     for kind, i, dur in scenes:
         out.append((kind, i, t, dur))
@@ -505,18 +596,19 @@ def punch(layer, scale):
 
 def render(post, out):
     seed = int(hashlib.sha256(json.dumps(post, sort_keys=True).encode()).hexdigest(), 16) % 10_000
-    scenes, END = timeline(post)
-    cuts = [s[2] for s in scenes[1:]]
-
     sys.path.insert(0, str(HERE))
     import make_audio
+    beat = 60 / make_audio.bpm_for(seed, energetic=True)
+    scenes, END = timeline(post, beat)
+    cuts = [s[2] for s in scenes[1:]]
     events = [{"type": "hit", "at": 0.0}]
     events += [{"type": "whoosh", "at": c} for c in cuts]
     events += [{"type": "pop", "at": s[2] + 0.12} for s in scenes if s[0] in ("card", "stat")]
-    events += [{"type": "scribble", "at": 0.55}]
+    events += [{"type": "scribble", "at": 0.4}]
     cta_t = scenes[-1][2]
     events += [{"type": "riser", "at": cta_t - 1.2}, {"type": "hit", "at": cta_t},
-               {"type": "chime", "at": cta_t + 0.6}, {"type": "scribble", "at": cta_t + 1.0}]
+               {"type": "chime", "at": cta_t + 0.5}, {"type": "scribble", "at": cta_t + 0.8},
+               {"type": "whoosh", "at": END}]
     wav = Path(tempfile.mkdtemp()) / "audio.wav"
     make_audio.write_wav(wav, make_audio.render(seed, END, events, energetic=True))
 
@@ -544,20 +636,20 @@ def render(post, out):
         layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
         d = ImageDraw.Draw(layer)
         if kind == "hook":
-            scene_hook(d, post, lt, n, seed)
+            scene_hook(d, post, lt, n, seed, beat)
         elif kind == "stat":
             scene_stat(d, post, lt, n, seed)
         elif kind == "card":
-            scene_card(layer, d, post["cards"][idx], idx, lt, n, seed)
+            scene_card(layer, d, post["cards"][idx], idx, lt, n, seed, beat)
         else:
-            scene_cta(d, post, lt, n, seed)
+            scene_cta(d, post, lt, n, seed, beat)
 
         # camera moves: punch-in on entry, whip in/out between scenes, a tiny shake on hits
         if kind == "hook":
             layer = punch(layer, 1 + 0.07 * math.exp(-lt * 14))
         elif lt < T_IN:
             layer = whip(layer, W * 0.7 * (1 - back_out(lt / T_IN, 1.2)))
-        if kind != "cta" and lt > dur - T_OUT:
+        if lt > dur - T_OUT:              # the CTA too: its whip-out leads into the loop
             layer = whip(layer, -W * 0.8 * ((lt - (dur - T_OUT)) / T_OUT) ** 2)
         shake = math.exp(-since_cut * 18) * 10
         ox = int(math.sin(n * 2.7) * shake)
