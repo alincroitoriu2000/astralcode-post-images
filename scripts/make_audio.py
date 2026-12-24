@@ -91,6 +91,47 @@ def chime(root_hz):
     return out
 
 
+def hit(rng):
+    """Soft cinematic impact: sub drop plus a short filtered noise burst."""
+    t = np.arange(int(0.9 * SR)) / SR
+    f = 70 * np.exp(-t * 6) + 32
+    sub = np.sin(2 * np.pi * np.cumsum(f) / SR) * np.exp(-t * 4.5)
+    noise = rng.standard_normal(len(t))
+    y, out = 0.0, np.zeros(len(t))
+    for i in range(int(0.25 * SR)):
+        y += 0.08 * (noise[i] - y)
+        out[i] = y
+    return sub * 0.9 + out * np.exp(-t * 18) * 2.2
+
+
+def riser(rng, dur=1.2):
+    """Rising filtered noise plus an upward sine sweep, into the CTA."""
+    n = int(dur * SR)
+    t = np.arange(n) / SR
+    noise = rng.standard_normal(n)
+    out, y, k = np.zeros(n), 0.0, np.linspace(0.01, 0.5, n)
+    for i in range(n):
+        y += k[i] * (noise[i] - y)
+        out[i] = y
+    sweep = np.sin(2 * np.pi * np.cumsum(np.linspace(200, 900, n)) / SR) * 0.15
+    return (out * 1.2 + sweep) * (t / dur) ** 2
+
+
+def scribble(rng, dur=0.5):
+    """Marker-on-paper rustle for the hand-drawn strokes."""
+    n = int(dur * SR)
+    x = np.diff(rng.standard_normal(n), prepend=0)
+    mod = 0.5 + 0.5 * np.sin(2 * np.pi * 9 * np.arange(n) / SR) ** 2
+    return x * mod * np.sin(np.linspace(0, np.pi, n)) * 0.18
+
+
+def clap(rng):
+    n = int(0.18 * SR)
+    x = np.diff(rng.standard_normal(n), prepend=0)
+    e = np.exp(-np.arange(n) / SR * 30)
+    return x * e * 0.35
+
+
 def place(track, clip, at):
     s = int(at * SR)
     if s >= len(track):
@@ -111,11 +152,11 @@ def reverb(x, mix=0.25):
     return out
 
 
-def render(seed, duration, events):
+def render(seed, duration, events, energetic=False):
     rng = np.random.default_rng(seed)
     root = KEYS[seed % len(KEYS)]
     prog = PROGRESSIONS[(seed // len(KEYS)) % len(PROGRESSIONS)]
-    bpm = 84 + (seed % 3) * 4
+    bpm = (100 + (seed % 4) * 4) if energetic else (84 + (seed % 3) * 4)
     beat = 60 / bpm
     bar = beat * 4
     n = int(duration * SR)
@@ -131,7 +172,14 @@ def render(seed, duration, events):
                 place(music, pluck(arp[s % 4] * (2 if s in (3, 7) else 1)) * 0.22, t + s * beat / 2)
         place(music, pluck(chord[0] / 2, 2.0) * 0.35, t)   # bass note
         for b in range(4):
-            if t > beat * 3.5:                       # beat enters after the intro
+            if energetic:                            # groove from the first frame
+                if b in (0, 2) or (b == 3 and rng.random() < 0.4):
+                    place(drums, kick() * 0.6, t + b * beat + (beat / 2 if b == 3 else 0))
+                if b in (1, 3):
+                    place(drums, clap(rng), t + b * beat)
+                place(drums, hat(rng), t + b * beat)
+                place(drums, hat(rng) * 0.7, t + b * beat + beat / 2)
+            elif t > beat * 3.5:                     # beat enters after the intro
                 if b in (0, 2):
                     place(drums, kick() * 0.55, t + b * beat)
                 place(drums, hat(rng), t + b * beat + beat / 2)
@@ -147,9 +195,15 @@ def render(seed, duration, events):
             place(sfx, pop(root_hz * 8) * 0.5, at)
         elif kind == "chime":
             place(sfx, chime(root_hz) * 0.45, at)
+        elif kind == "hit":
+            place(sfx, hit(rng) * 0.55, at)
+        elif kind == "riser":
+            place(sfx, riser(rng) * 0.3, at)
+        elif kind == "scribble":
+            place(sfx, scribble(rng), at)
 
     mix = reverb(music) + drums + sfx
-    mix *= env(n, 0.3, 1.6)                          # fade in / fade out
+    mix *= env(n, 0.0 if energetic else 0.3, 1.2 if energetic else 1.6)   # fade in / fade out
     peak = np.max(np.abs(mix)) or 1.0
     mix = np.tanh(mix / peak * 1.2) * 0.8            # gentle limiting, -2 dBFS-ish
     left = mix + np.roll(reverb(music, 0.15), 240) * 0.05
