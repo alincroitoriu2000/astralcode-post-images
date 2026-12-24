@@ -1,70 +1,68 @@
 #!/usr/bin/env python3
 """
-Render a branded AstralCode Reel (1080x1920, H.264 + silent AAC, ~12 s).
+Render an AstralCode Reel (1080x1920, H.264 + silent AAC) in the same visual
+style as the account's feed posts: navy background, sparse stars, Space
+Grotesk headlines with a gold accent, rounded cards, gold footer link.
 
 Usage: python3 make_reel.py post.json out.mp4
 
-post.json:
-{
-  "hook":   "Il tuo gestionale ti fa perdere tempo?",
-  "points": ["Ordini e clienti in un'unica app", "Su misura per la tua impresa", "Assistenza inclusa"],
-  "cta":    "Raccontami la tua idea"
-}
+post.json keys (all text in Italian):
+  badge        short uppercase label in the gold pill, e.g. "3 SEGNALI"
+  title        [white part, gold part]   e.g. ["Ancora tutto su", "fogli Excel?"]
+  subtitle     one short line under the title
+  cards        exactly 3 objects {"icon", "title", "text"}
+               icon: table | phone | arrows | clock | copy | chat | check | bell
+  cta_title    [white part, gold part]
+  cta_text     one short line under the CTA
+  footer_left  small text bottom-left, e.g. "Prima richiesta senza impegno"
+  caption      the Instagram caption (not drawn)
+
+Key content stays inside the central 1080x1350 area, so the 4:5 grid
+preview shows the same thing as the feed posts.
 """
 import json
+import random
 import subprocess
 import sys
 import textwrap
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter, ImageFont
+from PIL import Image, ImageDraw, ImageFont
 
 W, H, FPS = 1080, 1920, 30
+SAFE_TOP = (H - 1350) // 2          # 285: top of the 4:5 grid crop
 HERE = Path(__file__).resolve().parent
 FONTS = HERE.parent / "fonts"
-NAVY, NAVY2 = (8, 12, 38), (30, 18, 72)
-ACCENT, ACCENT2 = (124, 92, 255), (56, 189, 248)
-WHITE, MUTED = (255, 255, 255), (186, 192, 224)
+
+NAVY = (7, 13, 37)
+CARD = (19, 25, 47)
+BORDER = (46, 50, 68)
+GOLD = (217, 180, 90)
+WHITE = (255, 255, 255)
+SOFT = (203, 210, 238)
+FOOT = (223, 229, 253)
 
 
-def font(name, size):
+def grotesk(size, weight=700):
+    f = ImageFont.truetype(str(FONTS / "SpaceGrotesk.ttf"), size)
+    f.set_variation_by_axes([weight])
+    return f
+
+
+def inter(size, name="Regular"):
     return ImageFont.truetype(str(FONTS / f"Inter-{name}.otf"), size)
 
 
-BG_EXTRA = 240  # taller canvas so the sky can drift slowly upwards
-
-
-def star(d, cx, cy, r, fill):
-    """Four-pointed sparkle (Inter has no glyph for it)."""
-    k = r * 0.28
-    d.polygon([(cx, cy - r), (cx + k, cy - k), (cx + r, cy), (cx + k, cy + k),
-               (cx, cy + r), (cx - k, cy + k), (cx - r, cy), (cx - k, cy - k)], fill=fill)
-
-
 def background():
-    """Gradient + glow + star field, drawn once."""
-    H_ = H + BG_EXTRA
-    img = Image.new("RGB", (W, H_))
-    px = ImageDraw.Draw(img)
-    for y in range(H_):
-        t = y / H_
-        px.line([(0, y), (W, y)], fill=tuple(int(a + (b - a) * t) for a, b in zip(NAVY, NAVY2)))
-    glow = Image.new("RGB", (W // 4, H_ // 4), (0, 0, 0))
-    g = ImageDraw.Draw(glow)
-    g.ellipse([W // 4 - 200, 40, W // 4 + 60, 300], fill=(70, 50, 160))
-    g.ellipse([-60, H // 4 - 260, 160, H // 4 - 40], fill=(20, 90, 140))
-    glow = glow.filter(ImageFilter.GaussianBlur(40)).resize((W, H_))
-    img = Image.blend(img, Image.composite(glow, img, glow.convert("L")), 0.6)
-    import random
-    rnd = random.Random(7)
+    img = Image.new("RGB", (W, H), NAVY)
     d = ImageDraw.Draw(img)
-    for _ in range(160):
-        x, y, r = rnd.randrange(W), rnd.randrange(H_), rnd.choice([1, 1, 2, 2, 3])
-        c = rnd.randrange(150, 255)
-        d.ellipse([x - r, y - r, x + r, y + r], fill=(c, c, 255))
-    for _ in range(6):
-        star(d, rnd.randrange(W), rnd.randrange(H_), rnd.randrange(10, 18), (220, 214, 255))
-    return img
+    rnd = random.Random(11)
+    for _ in range(26):
+        x, y = rnd.randrange(W), rnd.randrange(H)
+        c = rnd.randrange(120, 230)
+        r = rnd.choice([1, 1, 1, 2])
+        d.ellipse([x - r, y - r, x + r, y + r], fill=(c, c, min(255, c + 25)))
+    return img.convert("RGBA")
 
 
 def ease(t):
@@ -72,70 +70,162 @@ def ease(t):
     return 1 - (1 - t) ** 3
 
 
-def draw_block(base, lines, fnt, color, y, alpha, dy=0, align="center", x0=90):
-    layer = Image.new("RGBA", base.size, (0, 0, 0, 0))
-    d = ImageDraw.Draw(layer)
-    lh = int(fnt.size * 1.22)
-    for i, line in enumerate(lines):
-        w = d.textlength(line, font=fnt)
-        x = (W - w) / 2 if align == "center" else x0
-        d.text((x, y + i * lh + dy), line, font=fnt, fill=color + (int(255 * alpha),))
-    base.alpha_composite(layer)
+def with_alpha(c, a):
+    return c + (int(255 * max(0.0, min(1.0, a))),)
+
+
+def icon(d, kind, x, y, s, col):
+    """Simple gold line icons, drawn in a box of side s at (x, y)."""
+    w = max(3, s // 14)
+    if kind == "table":
+        d.rounded_rectangle([x, y + s * .12, x + s, y + s * .88], s * .12, outline=col, width=w)
+        d.line([x, y + s * .38, x + s, y + s * .38], fill=col, width=w)
+        d.line([x + s * .38, y + s * .38, x + s * .38, y + s * .88], fill=col, width=w)
+    elif kind == "phone":
+        d.rounded_rectangle([x + s * .25, y, x + s * .75, y + s], s * .1, outline=col, width=w)
+        d.line([x + s * .43, y + s * .85, x + s * .57, y + s * .85], fill=col, width=w)
+    elif kind == "arrows":
+        d.line([x + s * .1, y + s * .35, x + s * .9, y + s * .35], fill=col, width=w)
+        d.line([x + s * .7, y + s * .2, x + s * .9, y + s * .35], fill=col, width=w)
+        d.line([x + s * .1, y + s * .65, x + s * .9, y + s * .65], fill=col, width=w)
+        d.line([x + s * .1, y + s * .65, x + s * .3, y + s * .8], fill=col, width=w)
+    elif kind == "clock":
+        d.ellipse([x + s * .08, y + s * .12, x + s * .92, y + s * .96], outline=col, width=w)
+        d.line([x + s * .5, y + s * .54, x + s * .5, y + s * .32], fill=col, width=w)
+        d.line([x + s * .5, y + s * .54, x + s * .66, y + s * .64], fill=col, width=w)
+        d.line([x + s * .38, y, x + s * .62, y], fill=col, width=w)
+    elif kind == "copy":
+        d.rounded_rectangle([x, y + s * .25, x + s * .7, y + s], s * .1, outline=col, width=w)
+        d.rounded_rectangle([x + s * .3, y, x + s, y + s * .75], s * .1, outline=col, width=w)
+    elif kind == "chat":
+        d.rounded_rectangle([x, y + s * .1, x + s, y + s * .75], s * .18, outline=col, width=w)
+        d.line([x + s * .25, y + s * .75, x + s * .2, y + s * .95], fill=col, width=w)
+        d.line([x + s * .2, y + s * .95, x + s * .45, y + s * .75], fill=col, width=w)
+    elif kind == "bell":
+        d.arc([x + s * .15, y + s * .1, x + s * .85, y + s * .9], 180, 360, fill=col, width=w)
+        d.line([x + s * .15, y + s * .5, x + s * .15, y + s * .75], fill=col, width=w)
+        d.line([x + s * .85, y + s * .5, x + s * .85, y + s * .75], fill=col, width=w)
+        d.line([x + s * .05, y + s * .78, x + s * .95, y + s * .78], fill=col, width=w)
+        d.line([x + s * .42, y + s * .92, x + s * .58, y + s * .92], fill=col, width=w)
+    else:  # check
+        d.ellipse([x, y, x + s, y + s], outline=col, width=w)
+        d.line([x + s * .28, y + s * .52, x + s * .45, y + s * .68], fill=col, width=w)
+        d.line([x + s * .45, y + s * .68, x + s * .74, y + s * .36], fill=col, width=w)
+
+
+def logo(d, x, y, size, a=1.0, center=False):
+    f = grotesk(size, 700)
+    wa, wc = d.textlength("Astral", font=f), d.textlength("Code", font=f)
+    if center:
+        x = (W - wa - wc) / 2
+    d.text((x, y), "Astral", font=f, fill=with_alpha(WHITE, a))
+    d.text((x + wa, y), "Code", font=f, fill=with_alpha(GOLD, a))
+
+
+def two_tone(d, parts, f, y, a, dy=0, width_chars=16):
+    """Centered headline: white part, then the gold part starting on a new line."""
+    lines = [(l, WHITE) for l in textwrap.wrap(parts[0], width_chars)]
+    lines += [(l, GOLD) for l in textwrap.wrap(parts[1], width_chars)]
+    lh = int(f.size * 1.12)
+    for i, (line, col) in enumerate(lines):
+        w = d.textlength(line, font=f)
+        d.text(((W - w) / 2, y + i * lh + dy), line, font=f, fill=with_alpha(col, a))
     return y + len(lines) * lh
 
 
-def render(post, out):
-    hook = textwrap.wrap(post["hook"], 15)
-    points = post["points"][:3]
-    cta = textwrap.wrap(post.get("cta", "Raccontami la tua idea"), 18)
-    bg = background().convert("RGBA")
-    f_hook, f_pt, f_cta = font("ExtraBold", 112), font("SemiBold", 70), font("ExtraBold", 100)
-    f_brand, f_small = font("ExtraBold", 54), font("Regular", 42)
+def centered(d, text, f, y, col, a, dy=0, width_chars=42):
+    lh = int(f.size * 1.3)
+    lines = textwrap.wrap(text, width_chars)
+    for i, line in enumerate(lines):
+        w = d.textlength(line, font=f)
+        d.text(((W - w) / 2, y + i * lh + dy), line, font=f, fill=with_alpha(col, a))
+    return y + len(lines) * lh
 
-    # timeline (seconds)
-    T_HOOK_OUT, T_PTS, T_CTA, END = 3.6, 4.0, 9.4, 13.0
-    frames = int(END * FPS)
+
+def badge(d, text, y, a, dy=0):
+    f = inter(30, "SemiBold")
+    text = text.upper()
+    spacing = 3
+    tw = sum(d.textlength(ch, font=f) + spacing for ch in text) - spacing
+    pw, ph = tw + 64, 66
+    x0 = (W - pw) / 2
+    d.rounded_rectangle([x0, y + dy, x0 + pw, y + ph + dy], ph / 2, outline=with_alpha(GOLD, a), width=3)
+    x = x0 + 32
+    for ch in text:
+        d.text((x, y + 15 + dy), ch, font=f, fill=with_alpha(GOLD, a))
+        x += d.textlength(ch, font=f) + spacing
+    return y + ph
+
+
+def card(d, c, y, a, dy=0):
+    x0, x1 = 110, W - 110
+    ft, fx = grotesk(46, 700), inter(32)
+    lines = textwrap.wrap(c["text"], 44)
+    h = 64 + 46 + 14 + len(lines) * 42 + 36
+    d.rounded_rectangle([x0, y + dy, x1, y + h + dy], 26, fill=with_alpha(CARD, a),
+                        outline=with_alpha(BORDER, a), width=3)
+    icon(d, c.get("icon", "check"), x0 + 44, y + dy + 52, 60, with_alpha(GOLD, a))
+    tx = x0 + 150
+    d.text((tx, y + 40 + dy), c["title"], font=ft, fill=with_alpha(WHITE, a))
+    for i, line in enumerate(lines):
+        d.text((tx, y + 40 + 60 + i * 42 + dy), line, font=fx, fill=with_alpha(SOFT, a))
+    return y + h
+
+
+def render(post, out):
+    bg = background()
+    f_title, f_cta = grotesk(104, 700), grotesk(96, 700)
+    f_sub, f_foot = inter(40), inter(32)
+    T1, T2, T3, END = 0.0, 4.2, 10.4, 15.0
     cmd = [
         "ffmpeg", "-y", "-loglevel", "error",
         "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
         "-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=48000",
         "-shortest", "-c:v", "libx264", "-profile:v", "high", "-pix_fmt", "yuv420p",
-        "-preset", "medium", "-crf", "20", "-g", str(FPS * 2), "-bf", "2",
+        "-preset", "medium", "-crf", "18", "-g", str(FPS * 2),
         "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(out),
     ]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
-    for n in range(frames):
+    for n in range(int(END * FPS)):
         t = n / FPS
-        off = int(BG_EXTRA * t / END)
-        f = bg.crop((0, BG_EXTRA - off, W, BG_EXTRA - off + H))
-        # brand bar, always on
-        d = ImageDraw.Draw(f)
-        star(d, 112, 152, 22, ACCENT2 + (255,))
-        d.text((150, 120), "AstralCode", font=f_brand, fill=WHITE + (255,))
-        d.rounded_rectangle([90, 200, 90 + int(260 * ease(t / 1.0)), 208], 4, fill=ACCENT + (255,))
+        f = bg.copy()
+        layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        d = ImageDraw.Draw(layer)
 
-        if t < T_PTS:
-            a = ease(t / 0.6) * (1 - ease((t - T_HOOK_OUT) / 0.4))
-            total = len(hook) * int(f_hook.size * 1.22)
-            draw_block(f, hook, f_hook, WHITE, (H - total) // 2 - 60, a, dy=int(40 * (1 - ease(t / 0.6))))
-        elif t < T_CTA:
-            y = 600
-            out_a = 1 - ease((t - (T_CTA - 0.4)) / 0.4)
-            for i, p in enumerate(points):
-                st = T_PTS + i * 1.5
-                a = ease((t - st) / 0.5) * out_a
-                if a <= 0:
-                    continue
-                lines = textwrap.wrap(p, 21)
-                dy = int(30 * (1 - ease((t - st) / 0.5)))
-                d.ellipse([90, y + 18 + dy, 126, y + 54 + dy], fill=(ACCENT if i % 2 == 0 else ACCENT2) + (int(255 * a),))
-                y = draw_block(f, lines, f_pt, WHITE, y, a, dy=dy, align="left", x0=160) + 70
-        else:
-            a = ease((t - T_CTA) / 0.6)
-            total = len(cta) * int(f_cta.size * 1.22)
-            y = draw_block(f, cta, f_cta, WHITE, (H - total) // 2 - 120, a, dy=int(40 * (1 - a)))
-            draw_block(f, ["Scrivimi in DM"], f_pt, MUTED, y + 60, a)
-            draw_block(f, ["astralcode.it  ·  Perugia"], f_small, MUTED, H - 260, a)
+        # footer, always on (inside the 4:5 area)
+        fy = SAFE_TOP + 1350 - 110
+        d.text((110, fy), post.get("footer_left", "Prima richiesta senza impegno"), font=f_foot, fill=with_alpha(FOOT, 1))
+        if t < T3:  # the CTA scene shows the link large instead
+            w = d.textlength("astralcode.it", font=grotesk(34, 700))
+            d.text((W - 110 - w, fy - 2), "astralcode.it", font=grotesk(34, 700), fill=with_alpha(GOLD, 1))
+
+        if t < T2:  # scene 1: badge + headline
+            # Fully visible from frame 0: Instagram uses the first frame as the cover.
+            a = 1 - ease((t - (T2 - 0.4)) / 0.4)
+            dy = 0
+            logo(d, 0, SAFE_TOP + 70, 44, a, center=True)
+            y = badge(d, post["badge"], SAFE_TOP + 300, a, dy) + 50
+            y = two_tone(d, post["title"], f_title, y, a, dy)
+            centered(d, post.get("subtitle", ""), f_sub, y + 34, FOOT, a, dy)
+        elif t < T3:  # scene 2: logo + three cards
+            out_a = 1 - ease((t - (T3 - 0.4)) / 0.4)
+            logo(d, 110, SAFE_TOP + 70, 44, out_a)
+            y = SAFE_TOP + 260
+            for i, c in enumerate(post["cards"][:3]):
+                st = T2 + 0.2 + i * 1.6
+                a = ease((t - st) / 0.6) * out_a
+                dy = int(40 * (1 - ease((t - st) / 0.6)))
+                y = card(d, c, y, a, dy) + 34
+        else:  # scene 3: CTA
+            a = ease((t - T3) / 0.7)
+            dy = int(36 * (1 - a))
+            logo(d, 0, SAFE_TOP + 70, 44, a, center=True)
+            y = two_tone(d, post["cta_title"], f_cta, SAFE_TOP + 380, a, dy, width_chars=18)
+            y = centered(d, post.get("cta_text", ""), f_sub, y + 40, FOOT, a, dy)
+            gw = d.textlength("astralcode.it", font=grotesk(60, 700))
+            d.text(((W - gw) / 2, y + 70 + dy), "astralcode.it", font=grotesk(60, 700), fill=with_alpha(GOLD, a))
+
+        f.alpha_composite(layer)
         proc.stdin.write(f.convert("RGB").tobytes())
     proc.stdin.close()
     if proc.wait() != 0:
