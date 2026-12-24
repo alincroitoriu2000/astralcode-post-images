@@ -337,7 +337,7 @@ class Atmosphere:
 
     def add_grain(self, rgb, n):
         noise = self.grain[(n // 2) % len(self.grain)]
-        return Image.blend(rgb, ImageChops.soft_light(rgb, Image.merge("RGB", (noise,) * 3)), 0.35)
+        return Image.blend(rgb, ImageChops.soft_light(rgb, Image.merge("RGB", (noise,) * 3)), 0.2)
 
 
 # --------------------------------------------------------------------------
@@ -527,7 +527,7 @@ def render(post, out):
         "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
         "-i", str(wav), "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000",
         "-shortest", "-c:v", "libx264", "-profile:v", "high", "-pix_fmt", "yuv420p",
-        "-preset", "medium", "-crf", "18", "-g", str(FPS * 2),
+        "-preset", "medium", "-crf", "21", "-maxrate", "6M", "-bufsize", "12M", "-g", str(FPS * 2),
         "-c:a", "aac", "-b:a", "160k", "-movflags", "+faststart", str(out),
     ]
     proc = subprocess.Popen(cmd, stdin=subprocess.PIPE)
