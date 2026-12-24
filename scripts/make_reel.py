@@ -21,11 +21,13 @@ post.json keys (all text in Italian):
                icon: table | phone | arrows | clock | copy | chat | check | bell
   cta_title    [white part, gold part]
   cta_text     one short line under the CTA
+  share        optional short line inviting viewers to send the Reel to a
+               specific person, e.g. "Mandalo a chi fa ancora i preventivi a mano"
   footer_left  small text bottom-left, e.g. "Prima richiesta senza impegno"
   caption      the Instagram caption (not drawn)
 
-Timeline, in beats of the soundtrack (92-104 bpm, so ~15-19 s in total):
-hook 5 -> stat 4 (if any) -> 3 cards x 5 -> CTA 6, every cut on the beat.
+Timeline, in beats of the soundtrack (92-104 bpm, so ~14-18 s in total):
+hook 5 -> stat 4 (if any) -> 3 cards x 4.5 -> CTA 5.5, every cut on the beat.
 The CTA whips out on the last beat so the loop back to the hook feels seamless. Frame 0 already shows the whole hook, because Instagram uses
 it as the cover. Key content stays inside the central 1080x1350 area.
 """
@@ -54,7 +56,7 @@ WHITE = (255, 255, 255)
 SOFT = (203, 210, 238)
 FOOT = (223, 229, 253)
 
-B_HOOK, B_STAT, B_CARD, B_CTA = 5, 4, 5, 6     # scene lengths in beats
+B_HOOK, B_STAT, B_CARD, B_CTA = 5, 4, 4.5, 5.5 # scene lengths in beats
 T_IN = 0.34                          # whip-in length at the start of a scene
 T_OUT = 0.18                         # whip-out length at the end of a scene
 
@@ -534,17 +536,20 @@ def scene_cta(d, post, lt, n, seed, beat):
     logo(d, 0, SAFE_TOP + 130, 48, 1.0, center=True)
     p = back_out(prog(lt, 0.0, 0.45))
     f = grotesk(110, 700)
-    y = two_tone(d, post["cta_title"], f, SAFE_TOP + 380, min(1, p * 1.5), dy=int(50 * (1 - p)), width_chars=17)
+    y = two_tone(d, post["cta_title"], f, SAFE_TOP + 320, min(1, p * 1.5), dy=int(50 * (1 - p)), width_chars=17)
     y, _ = word_reveal(d, post.get("cta_text", ""), inter(46), 0, y + 44, 40, 60, 0.3, beat / 8, lt, FOOT, center=True)
     fu = grotesk(78, 700)
     url = "astralcode.it"
     uw = d.textlength(url, font=fu)
     up = back_out(prog(lt, 0.5, 0.35))
-    uy = y + 90
+    uy = y + 70
     d.text(((W - uw) / 2, uy + int(30 * (1 - up))), url, font=fu, fill=GOLD + (int(255 * min(1, up * 1.5)),))
     pts = hand_circle(W / 2, uy + 50, uw / 2 + 50, 75, seed + 9)
     stroke(d, pts, prog(lt, 0.8, 0.45), n, seed + 9, width=8)
-    shaft, h1, h2 = hand_arrow(170, uy + 280, (W - uw) / 2 - 30, uy + 120, seed + 5)
+    share = post.get("share")
+    if share:                       # invite to send it to someone: sends weigh a lot in Reels ranking
+        word_reveal(d, share, inter(40, "SemiBold"), 0, uy + 250, 28, 54, 1.0, beat / 6, lt, SOFT, center=True)
+    shaft, h1, h2 = hand_arrow(150, uy + 300 if not share else uy + 215, (W - uw) / 2 - 30, uy + 120, seed + 5)
     stroke(d, shaft, prog(lt, 1.2, 0.3), n, seed + 5, width=8)
     stroke(d, h1, prog(lt, 1.5, 0.1), n, seed + 6, width=8)
     stroke(d, h2, prog(lt, 1.6, 0.1), n, seed + 7, width=8)
