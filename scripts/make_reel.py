@@ -673,9 +673,6 @@ def render(post, out):
             ui.text((W - 110 - w, fy - 2), "astralcode.it", font=fw, fill=GOLD + (255,))
 
         rgb = frame.convert("RGB")
-        # white flash on the cut frame
-        if since_cut < 0.07 and t > 0.05:
-            rgb = Image.blend(rgb, Image.new("RGB", (W, H), (255, 246, 222)), 0.35 * (1 - since_cut / 0.07))
         rgb = atmo.add_grain(rgb, n)
         proc.stdin.write(rgb.tobytes())
     proc.stdin.close()
