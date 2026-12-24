@@ -20,10 +20,12 @@ post.json keys (all text in Italian):
 Key content stays inside the central 1080x1350 area, so the 4:5 grid
 preview shows the same thing as the feed posts.
 """
+import hashlib
 import json
 import random
 import subprocess
 import sys
+import tempfile
 import textwrap
 from pathlib import Path
 
@@ -177,10 +179,21 @@ def render(post, out):
     f_title, f_cta = grotesk(104, 700), grotesk(96, 700)
     f_sub, f_foot = inter(40), inter(32)
     T1, T2, T3, END = 0.0, 4.2, 10.4, 15.0
+
+    # Original soundtrack (scripts/make_audio.py), different every post, with
+    # sound effects on the scene changes and on each card.
+    sys.path.insert(0, str(HERE))
+    import make_audio
+    seed = int(hashlib.sha256(json.dumps(post, sort_keys=True).encode()).hexdigest(), 16) % 10_000
+    events = [{"type": "whoosh", "at": T2}, {"type": "whoosh", "at": T3}, {"type": "chime", "at": T3 + 0.1}]
+    events += [{"type": "pop", "at": T2 + 0.2 + i * 1.6} for i in range(len(post["cards"][:3]))]
+    wav = Path(tempfile.mkdtemp()) / "audio.wav"
+    make_audio.write_wav(wav, make_audio.render(seed, END, events))
+
     cmd = [
         "ffmpeg", "-y", "-loglevel", "error",
         "-f", "rawvideo", "-pix_fmt", "rgb24", "-s", f"{W}x{H}", "-r", str(FPS), "-i", "-",
-        "-f", "lavfi", "-i", "anullsrc=channel_layout=stereo:sample_rate=48000",
+        "-i", str(wav), "-af", "loudnorm=I=-14:TP=-1.5:LRA=11", "-ar", "48000",
         "-shortest", "-c:v", "libx264", "-profile:v", "high", "-pix_fmt", "yuv420p",
         "-preset", "medium", "-crf", "18", "-g", str(FPS * 2),
         "-c:a", "aac", "-b:a", "128k", "-movflags", "+faststart", str(out),
