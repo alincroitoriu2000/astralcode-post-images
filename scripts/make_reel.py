@@ -24,8 +24,8 @@ post.json keys (all text in Italian):
   footer_left  small text bottom-left, e.g. "Prima richiesta senza impegno"
   caption      the Instagram caption (not drawn)
 
-Timeline, in beats of the soundtrack (100-112 bpm, so ~11-13 s in total):
-hook 4 -> stat 3 (if any) -> 3 cards x 4 -> CTA 4.5, every cut on the beat.
+Timeline, in beats of the soundtrack (92-104 bpm, so ~15-19 s in total):
+hook 5 -> stat 4 (if any) -> 3 cards x 5 -> CTA 6, every cut on the beat.
 The CTA whips out on the last beat so the loop back to the hook feels seamless. Frame 0 already shows the whole hook, because Instagram uses
 it as the cover. Key content stays inside the central 1080x1350 area.
 """
@@ -54,9 +54,9 @@ WHITE = (255, 255, 255)
 SOFT = (203, 210, 238)
 FOOT = (223, 229, 253)
 
-B_HOOK, B_STAT, B_CARD, B_CTA = 4, 3, 4, 4.5   # scene lengths in beats
-T_IN = 0.28                          # whip-in length at the start of a scene
-T_OUT = 0.14                         # whip-out length at the end of a scene
+B_HOOK, B_STAT, B_CARD, B_CTA = 5, 4, 5, 6     # scene lengths in beats
+T_IN = 0.34                          # whip-in length at the start of a scene
+T_OUT = 0.18                         # whip-out length at the end of a scene
 
 
 def grotesk(size, weight=700):
@@ -385,7 +385,7 @@ def scene_hook(d, post, lt, n, seed, beat):
         stroke(d, hand_underline(x0, x1, y + f.size + 18, seed), prog(lt, 0.4, 0.45), n, seed)
     sub = post.get("subtitle", "")
     if sub:
-        word_reveal(d, sub, inter(46, "SemiBold"), 0, end_y + 60, 40, 60, 0.7, beat / 8, lt, FOOT, center=True)
+        word_reveal(d, sub, inter(46, "SemiBold"), 0, end_y + 60, 40, 60, 0.8, beat / 6, lt, FOOT, center=True)
 
 
 def scene_stat(d, post, lt, n, seed):
@@ -523,9 +523,9 @@ def scene_card(layer, d, c, idx, lt, n, seed, beat):
         word_reveal(d, line, ft, 110, y + i * 108, 99, 108, 0.08 + k * step, step, lt, WHITE)
         k += nwords
     y += len(lines) * 108 + 34
-    # body: words on thirty-second notes right after the title
+    # body: words on sextuplets right after the title
     t_body = 0.08 + k * step + 0.05
-    y_end, nb = word_reveal(d, c["text"], inter(50), 110, y, 32, 66, t_body, beat / 8, lt, SOFT)
+    y_end, nb = word_reveal(d, c["text"], inter(50), 110, y, 32, 66, t_body, beat / 6, lt, SOFT)
     # the app sketch fills the rest of the 4:5 area
     mockup(d, c, idx, 110, y_end + 36, W - 110, SAFE_TOP + 1350 - 150, lt, t_body + 0.1, n, seed + idx)
 
@@ -651,7 +651,7 @@ def render(post, out):
             layer = whip(layer, W * 0.7 * (1 - back_out(lt / T_IN, 1.2)))
         if lt > dur - T_OUT:              # the CTA too: its whip-out leads into the loop
             layer = whip(layer, -W * 0.8 * ((lt - (dur - T_OUT)) / T_OUT) ** 2)
-        shake = math.exp(-since_cut * 18) * 10
+        shake = math.exp(-since_cut * 18) * 6
         ox = int(math.sin(n * 2.7) * shake)
         oy = int(math.cos(n * 3.1) * shake)
         if ox or oy:

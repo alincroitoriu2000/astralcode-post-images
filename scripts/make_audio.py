@@ -153,7 +153,7 @@ def reverb(x, mix=0.25):
 
 
 def bpm_for(seed, energetic=False):
-    return (100 + (seed % 4) * 4) if energetic else (84 + (seed % 3) * 4)
+    return (92 + (seed % 4) * 4) if energetic else (84 + (seed % 3) * 4)
 
 
 def render(seed, duration, events, energetic=False):
