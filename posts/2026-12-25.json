@@ -1,0 +1,27 @@
+{
+  "badge": "Per parrucchieri",
+  "hook": ["Vi scrivono", "anche a Natale?"],
+  "highlight": "Natale",
+  "title": ["Vi scrivono", "anche a Natale?"],
+  "subtitle": "«Ciao, hai posto sabato per una piega?»",
+  "stat": {
+    "value": "26,6%",
+    "label": "di chi usa internet ha prenotato appuntamenti dal sito o dall'app della P.A.",
+    "source": "Istat, Cittadini e ICT 2025"
+  },
+  "cards": [
+    {"icon": "phone", "title": "Sceglie il servizio", "text": "Taglio, piega, colore o barba"},
+    {"icon": "check", "title": "Vede i posti liberi", "text": "Solo nei giorni e negli orari che decidete voi"},
+    {"icon": "bell", "title": "Riceve un promemoria", "text": "Il giorno prima, con ora e indirizzo del salone"}
+  ],
+  "cta_title": ["Un'agenda online", "per il salone"],
+  "cta_text": "La costruisco sui vostri orari",
+  "share": "Mandalo al tuo parrucchiere",
+  "footer_left": "Prima richiesta senza impegno",
+  "caption": "Agenda online per parrucchieri, a Perugia e dintorni.\nOggi il salone è chiuso, ma i messaggi per fissare un taglio arrivano lo stesso. E a ognuno bisogna rispondere a mano.\nPosso costruire una pagina dove chi vuole un appuntamento sceglie il servizio, vede i posti liberi e prenota. Gli orari li decidete voi, il promemoria parte il giorno prima.\nPrenotare online è già un'abitudine per molti: nel 2025 il 26,6% di chi usa internet (dai 14 anni in su) ha preso appuntamenti dai siti o dalle app della Pubblica Amministrazione. Fonte: Istat, Cittadini e ICT 2025.\nPrima richiesta senza impegno: raccontatemi il problema dal sito 👉 astralcode.it\n\n#AstralCode #Perugia #Parrucchieri #AgendaOnline #SaloneParrucchiere",
+  "story": {
+    "badge": "Nuovo reel",
+    "title": ["Salone chiuso,", "chi risponde?"],
+    "text": "Come può funzionare un'agenda online per parrucchieri. Il reel è sul profilo."
+  }
+}
