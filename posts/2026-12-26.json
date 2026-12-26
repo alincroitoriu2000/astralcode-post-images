@@ -1,0 +1,27 @@
+{
+  "badge": "Per idraulici",
+  "hook": ["Il rapportino", "è nel furgone"],
+  "highlight": "furgone",
+  "title": ["Il rapportino", "è nel furgone"],
+  "subtitle": "Sotto il sedile, mezzo cancellato",
+  "stat": {
+    "value": "43,9%",
+    "label": "delle imprese di costruzioni con almeno 10 addetti usa un gestionale ERP",
+    "source": "Istat, Imprese e ICT 2026"
+  },
+  "cards": [
+    {"icon": "clock", "title": "Ore e materiali", "text": "Oggi a penna, la sera. Con l'app, a fine intervento"},
+    {"icon": "check", "title": "Firma del cliente", "text": "Oggi su un foglio. Con l'app, col dito sul telefono"},
+    {"icon": "arrows", "title": "Copia in ufficio", "text": "Oggi a fine settimana. Con l'app, a lavoro chiuso"}
+  ],
+  "cta_title": ["Il rapportino", "sul telefono"],
+  "cta_text": "Lo costruisco sui vostri interventi",
+  "share": "Mandalo a chi perde i fogli nel furgone",
+  "footer_left": "Prima richiesta senza impegno",
+  "caption": "App per rapportini di intervento, per idraulici e termoidraulici a Perugia.\nIl foglio si compila la sera, si bagna, resta nel furgone. Poi qualcuno in ufficio deve decifrarlo per fare la fattura.\nPosso costruire una piccola app per il telefono: segnate ore e materiali sul posto, il cliente firma con il dito e la copia arriva subito in ufficio.\nNel 2026 usa un gestionale ERP il 43,9% delle imprese di costruzioni con almeno 10 addetti, contro il 52,5% del totale delle imprese di quella dimensione. Fonte: Istat, Imprese e ICT 2026.\nPrima richiesta senza impegno: raccontatemi il problema dal sito 👉 astralcode.it\n\n#AstralCode #Perugia #Idraulici #Termoidraulica #RapportinoDiIntervento",
+  "story": {
+    "badge": "Nuovo reel",
+    "title": ["Rapportini persi", "nel furgone?"],
+    "text": "Ore, materiali e firma del cliente, tutto dal telefono. Trovate il reel sul profilo."
+  }
+}
