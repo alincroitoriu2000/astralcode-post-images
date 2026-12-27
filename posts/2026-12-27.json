@@ -1,0 +1,22 @@
+{
+  "badge": "Inventario in negozio",
+  "hook": ["Segnati: 12", "Contati: 9"],
+  "highlight": "9",
+  "title": ["Segnati: 12", "Contati: 9"],
+  "subtitle": "E avete già contato due volte",
+  "cards": [
+    {"icon": "copy", "title": "Foglio di marzo", "text": "Da allora ci sono stati vendite, resi e cambi taglia"},
+    {"icon": "chat", "title": "E gli altri 3?", "text": "Uno regalato, uno in vetrina, del terzo nessuno sa niente"},
+    {"icon": "clock", "title": "Si ricomincia", "text": "È entrato un cliente e avete perso il segno"}
+  ],
+  "cta_title": ["E voi contate", "a mano o al pc?"],
+  "cta_text": "Creo piccoli gestionali di magazzino",
+  "share": "Mandalo a chi oggi sta contando scatole",
+  "footer_left": "Prima richiesta senza impegno",
+  "caption": "Inventario di fine anno in negozio: il foglio dice 12, sullo scaffale ce ne sono 9.\nMettiamo che uno sia stato regalato e uno sia in vetrina. Del terzo nessuno sa niente. Poi entra un cliente e si riconta da capo 📦\nVoi l'inventario lo fate con carta e penna o al computer? Scrivetemelo nei commenti.\nNel commercio il 58,1% delle imprese con almeno 10 addetti usa un gestionale ERP (fonte: Istat, Imprese e ICT 2026). I negozi più piccoli in questa indagine non ci sono, quindi mi interessa la vostra risposta.\nIo creo gestionali di magazzino su misura, a Perugia. Prima richiesta senza impegno: raccontatemi il problema dal sito 👉 astralcode.it\n\n#AstralCode #Perugia #Negozianti #InventarioNegozio #GestioneMagazzino",
+  "story": {
+    "badge": "Nuovo reel",
+    "title": ["Sul foglio 12,", "in negozio 9"],
+    "text": "Inventario di fine anno in negozio. Se vi è familiare, il reel è sul profilo."
+  }
+}
