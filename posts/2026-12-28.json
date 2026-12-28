@@ -1,0 +1,27 @@
+{
+  "badge": "Per ristoranti",
+  "hook": ["Un tavolo,", "due famiglie"],
+  "highlight": "due",
+  "title": ["Un tavolo,", "due famiglie"],
+  "subtitle": "Ore 21 del 31, tutti all'entrata",
+  "stat": {
+    "value": "4,6 mln",
+    "label": "di clienti attesi al ristorante la sera del 31 dicembre 2025",
+    "source": "Fipe-Confcommercio, dicembre 2025"
+  },
+  "cards": [
+    {"icon": "phone", "title": "Al telefono", "text": "Tavolo da 6 alle 21, scritto sul quaderno in cassa"},
+    {"icon": "chat", "title": "Su WhatsApp", "text": "Altri 6, sempre alle 21. Ha risposto un collega"},
+    {"icon": "copy", "title": "La sera del 31", "text": "Nessuno aveva confrontato il quaderno con la chat"}
+  ],
+  "cta_title": ["Dove segnate", "i tavoli?"],
+  "cta_text": "Creo agende per prenotazioni su misura",
+  "share": "Mandalo a chi il 31 lavora",
+  "footer_left": "Prima richiesta senza impegno",
+  "caption": "Prenotazioni al ristorante per Capodanno: lo stesso tavolo segnato due volte.\nMettiamo che una famiglia chiami e finisca sul quaderno in cassa. Un'altra scrive su WhatsApp e le risponde un collega. Stessa ora, stesso tavolo, e ve ne accorgete quando sono tutti all'entrata 🍽️\nPer il 31 dicembre dell'anno scorso Fipe-Confcommercio stimava 4,6 milioni di clienti nei ristoranti italiani. In una sera così basta una riga saltata.\nVoi le prenotazioni dove le segnate: quaderno, telefono o computer?\nIo creo agende su misura, a Perugia, con telefonate e messaggi segnati nello stesso posto. Prima richiesta senza impegno: raccontatemi il problema dal sito 👉 astralcode.it\n\n#AstralCode #Perugia #Ristoratori #PrenotazioniRistorante #Capodanno",
+  "story": {
+    "badge": "Nuovo reel",
+    "title": ["Due famiglie,", "un solo tavolo"],
+    "text": "Le prenotazioni del 31, tra quaderno e WhatsApp. Se lavorate in sala, il reel è sul profilo."
+  }
+}
