@@ -1,0 +1,27 @@
+{
+  "badge": "Per palestre",
+  "hook": ["Certificato", "scaduto ieri"],
+  "highlight": "ieri",
+  "title": ["Certificato", "scaduto ieri"],
+  "subtitle": "E oggi è già sul tapis roulant",
+  "stat": {
+    "value": "7,1 mln",
+    "label": "di persone fanno ginnastica o fitness",
+    "source": "Istat, La pratica sportiva in Italia 2024"
+  },
+  "cards": [
+    {"icon": "check", "title": "Certificato", "text": "Segnate il giorno in cui scade e avvisate un mese prima"},
+    {"icon": "clock", "title": "Quota", "text": "La data del prossimo pagamento, accanto al nome"},
+    {"icon": "bell", "title": "Ultimo ingresso", "text": "Chi manca da tre settimane? Scrivetegli due righe"}
+  ],
+  "cta_title": ["E voi dove", "le segnate?"],
+  "cta_text": "Creo gestionali su misura per palestre",
+  "share": "Mandalo al tuo istruttore",
+  "footer_left": "Prima richiesta senza impegno",
+  "caption": "Gestione iscritti in palestra: tre date da segnare prima delle iscrizioni di gennaio.\nLa scadenza del certificato medico, il prossimo pagamento e l'ultimo giorno in cui la persona è entrata. Bastano tre colonne accanto al nome, anche su un foglio Excel 🏋️\nLa terza serve per chi non si vede da tre settimane: un messaggio gentile può farlo tornare.\nIn Italia 7 milioni e 133 mila persone fanno ginnastica, aerobica o fitness (fonte: Istat, La pratica sportiva in Italia 2024).\nVoi queste date dove le segnate: foglio, quaderno o programma?\nSe il foglio non basta più, creo gestionali su misura a Perugia. Prima richiesta senza impegno: raccontatemi il problema dal sito 👉 astralcode.it\n\n#AstralCode #Perugia #Palestra #GestionePalestra #CentroFitness",
+  "story": {
+    "badge": "Nuovo reel",
+    "title": ["Tre date per", "ogni iscritto"],
+    "text": "Certificato, quota e ultimo ingresso. Se avete una palestra, il reel è sul profilo."
+  }
+}
