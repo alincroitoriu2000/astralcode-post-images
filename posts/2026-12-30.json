@@ -1,0 +1,27 @@
+{
+  "badge": "Demo per officine",
+  "hook": ["È pronta", "la macchina?"],
+  "highlight": "macchina",
+  "title": ["È pronta", "la macchina?"],
+  "subtitle": "Quarta telefonata della mattina",
+  "stat": {
+    "value": "75.284",
+    "label": "autoriparatori in Italia nel 2024, dieci anni prima erano 83.705",
+    "source": "CGIA di Mestre, gennaio 2026"
+  },
+  "cards": [
+    {"icon": "clock", "title": "Aspetta i pezzi", "text": "Panda bianca, freni. Le pastiglie arrivano domani"},
+    {"icon": "table", "title": "Sul ponte", "text": "Golf blu, tagliando. La vede anche chi è al telefono"},
+    {"icon": "chat", "title": "È pronta", "text": "Fiesta grigia. Al cliente arriva un messaggio"}
+  ],
+  "cta_title": ["Quante volte", "ve lo chiedono?"],
+  "cta_text": "Creo gestionali su misura per officine",
+  "share": "Mandalo al tuo meccanico",
+  "footer_left": "Prima richiesta senza impegno",
+  "caption": "Gestionale per officina meccanica: un'idea per chi risponde tutto il giorno a «è pronta la macchina?».\nSiete sotto un'auto, squilla il telefono, vi pulite le mani e andate a controllare. Dieci minuti dopo chiama un altro 🔧\nNel video c'è una demo con auto inventate: ogni macchina ha il suo stato, e quando passa a «pronta» il cliente riceve un messaggio.\nIn Italia gli autoriparatori erano 83.705, dieci anni dopo sono 75.284 (fonte: CGIA di Mestre, dati 2024). Chi resta ha parecchie auto a cui stare dietro.\nDa voi quante volte al giorno chiamano per saperlo?\nCreo gestionali su misura a Perugia. Prima richiesta senza impegno: raccontatemi il problema dal sito 👉 astralcode.it\n\n#AstralCode #Perugia #OfficinaMeccanica #Autoriparazione #GestionaleOfficina",
+  "story": {
+    "badge": "Nuovo reel",
+    "title": ["È pronta", "la macchina?"],
+    "text": "Una demo per officine, con auto inventate. Se riparate auto, il reel è sul profilo."
+  }
+}
