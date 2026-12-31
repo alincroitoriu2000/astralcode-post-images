@@ -1,0 +1,27 @@
+{
+  "badge": "Per elettricisti",
+  "hook": ["«Ti pago dopo", "le feste»"],
+  "highlight": "feste»",
+  "title": ["«Ti pago dopo", "le feste»"],
+  "subtitle": "E la fattura è di novembre",
+  "stat": {
+    "value": "42,3%",
+    "label": "delle imprese italiane paga in tempo",
+    "source": "CRIBIS, Studio Pagamenti, 3° trim. 2026"
+  },
+  "cards": [
+    {"icon": "check", "title": "A novembre", "text": "Quadro elettrico montato, fattura mandata la sera stessa"},
+    {"icon": "chat", "title": "Prima di Natale", "text": "Scrivete per il saldo. Risposta: ci sentiamo a gennaio"},
+    {"icon": "clock", "title": "A gennaio", "text": "Avete tre cantieri aperti e quella fattura vi è sfuggita"}
+  ],
+  "cta_title": ["Dove segnate", "chi deve pagare?"],
+  "cta_text": "Creo promemoria e scadenzari su misura",
+  "share": "Mandalo a un elettricista",
+  "footer_left": "Prima richiesta senza impegno",
+  "caption": "Scadenzario fatture per elettricisti: cosa succede quando il cliente dice «ti pago dopo le feste».\nMettiamo che il quadro sia montato a novembre e la fattura parta la sera stessa. A Natale vi rimandano a gennaio, a gennaio siete su tre cantieri e quel saldo resta lì ⚡\nNel terzo trimestre del 2026 ha pagato alla scadenza il 42,3% delle imprese italiane (fonte: CRIBIS, Studio Pagamenti).\nPer cominciare basta un foglio con cliente, importo, scadenza e giorno dell'ultimo messaggio. Riguardatelo ogni lunedì.\nVoi dove segnate chi deve ancora pagare: quaderno, Excel o a memoria?\nIo creo scadenzari con promemoria su misura, a Perugia. Prima richiesta senza impegno: raccontatemi il problema dal sito 👉 astralcode.it\n\n#AstralCode #Perugia #Elettricisti #ScadenzarioFatture #ImpiantiElettrici",
+  "story": {
+    "badge": "Nuovo reel",
+    "title": ["«Ti pago dopo", "le feste»"],
+    "text": "Per chi a gennaio ha ancora fatture di novembre da incassare. Il reel è sul profilo."
+  }
+}
