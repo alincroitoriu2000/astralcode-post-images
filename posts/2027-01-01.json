@@ -1,0 +1,27 @@
+{
+  "badge": "Per fabbri",
+  "hook": ["Il preventivo", "è del 2026"],
+  "highlight": "2026",
+  "title": ["Il preventivo", "è del 2026"],
+  "subtitle": "Con i prezzi dello scorso marzo",
+  "stat": {
+    "value": "+7,5%",
+    "label": "prezzi alla produzione dei metalli in un anno",
+    "source": "Istat, novembre 2026, mercato interno"
+  },
+  "cards": [
+    {"icon": "arrows", "title": "Il file vecchio", "text": "Aprite il cancello di marzo, cambiate nome e misure"},
+    {"icon": "clock", "title": "Il ferro", "text": "Il prezzo al chilo è rimasto quello di marzo"},
+    {"icon": "check", "title": "La firma", "text": "Il cliente accetta e la differenza la mettete voi"}
+  ],
+  "cta_title": ["Anche voi", "copiate i vecchi?"],
+  "cta_text": "Creo app per preventivi su misura",
+  "share": "Mandalo a un fabbro",
+  "footer_left": "Prima richiesta senza impegno",
+  "caption": "Preventivi per fabbri: l'errore di gennaio è copiare quello dell'anno scorso.\nMettiamo che vi chiedano un cancello. Ne avete fatto uno simile a marzo, aprite quel file, cambiate nome e misure e lo mandate. Il prezzo del ferro però è ancora quello di marzo 🔩\nA novembre 2026 i prezzi alla produzione di metallurgia e prodotti in metallo erano più alti del 7,5% rispetto a un anno prima, sul mercato interno (fonte: Istat).\nUna cosa che potete fare oggi: accanto a ogni materiale scrivete la data in cui avete controllato il prezzo. Se è vecchia, chiamate il fornitore prima di mandare il preventivo.\nVoi partite da un preventivo vecchio o da un foglio bianco?\nIo creo piccole app per preventivi, a Perugia. Prima richiesta senza impegno: raccontatemi il problema dal sito 👉 astralcode.it\n\n#AstralCode #Perugia #Fabbri #PreventivoFabbro #CarpenteriaMetallica",
+  "story": {
+    "badge": "Nuovo reel",
+    "title": ["Preventivo", "copiato?"],
+    "text": "Per i fabbri che ripartono dal file dell'anno scorso. Trovate il reel sul profilo."
+  }
+}
