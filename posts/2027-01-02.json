@@ -1,0 +1,27 @@
+{
+  "badge": "Negozi di scarpe",
+  "hook": ["«C'è il 42?»", "«Guardo giù»"],
+  "highlight": "giù»",
+  "title": ["«C'è il 42?»", "«Guardo giù»"],
+  "subtitle": "Martedì iniziano i saldi",
+  "stat": {
+    "value": "52%",
+    "label": "di chi punta ai saldi cerca scarpe",
+    "source": "Ipsos per Confesercenti, dicembre 2026"
+  },
+  "cards": [
+    {"icon": "arrows", "title": "Oggi", "text": "Scendete in magazzino, spostate le scatole, il 42 non c'è"},
+    {"icon": "table", "title": "Con un'app", "text": "Cercate il modello e vedete quali numeri sono rimasti"},
+    {"icon": "chat", "title": "Al banco", "text": "Il 42 è finito: lo dite subito e mostrate un modello simile"}
+  ],
+  "cta_title": ["Voi il 42", "dove lo cercate?"],
+  "cta_text": "Creo app di magazzino per negozi",
+  "share": "Mandalo a chi vende scarpe",
+  "footer_left": "Prima richiesta senza impegno",
+  "caption": "Magazzino per negozi di scarpe: trovare il numero giusto senza scendere le scale ogni volta.\nMettiamo che sia il primo giorno di saldi. Un cliente chiede il 42, voi scendete, spostate le scatole e il 42 non c'è. Quando risalite, altre due persone aspettano 👟\nIn Umbria si parte martedì 5 gennaio. Tra chi è interessato ai saldi, il 52% cerca calzature (fonte: sondaggio Ipsos per Confesercenti, dicembre 2026).\nSe non avete un programma, prima di martedì provate così: un foglio al banco con i modelli in saldo e i numeri rimasti, e una riga sopra quando ne vendete uno.\nVoi i numeri rimasti li sapete a memoria, su un foglio o al computer?\nIo creo app di magazzino su misura, a Perugia. Prima richiesta senza impegno: raccontatemi il problema dal sito 👉 astralcode.it\n\n#AstralCode #Perugia #NegozioDiScarpe #SaldiInvernali #GestioneMagazzino",
+  "story": {
+    "badge": "Nuovo reel",
+    "title": ["«C'è il 42?»", "«Guardo giù»"],
+    "text": "Per chi da martedì farà le scale a ogni cliente. Il reel è qui sul profilo, dura pochi secondi."
+  }
+}
